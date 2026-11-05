@@ -169,7 +169,7 @@ export function ContactForm() {
             <a href="/privacidad" target="_blank" className="underline underline-offset-2 text-blue-400 hover:text-blue-300">
               política de privacidad
             </a>
-            . Usaré tus datos solo para responder a tu consulta.
+            . Usaremos tus datos solo para responder a tu consulta.
           </span>
         </label>
         {errorText("privacy")}
