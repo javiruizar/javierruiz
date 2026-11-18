@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { services } from "@/content/site";
 import { isContactMethod, needsPhone, type ContactField, type ContactState } from "@/lib/contact";
 import { buildConfirmationEmail, buildContactEmail, type ContactEmailInput } from "@/lib/contact-email";
+import { isTooFast, letterCount, looksLikeSpam, messageWithoutLinks } from "@/lib/contact-spam";
 
 /**
  * Server Action del formulario de contacto. Con la API REST de Resend envía dos emails:
@@ -53,6 +54,12 @@ async function sendEmail(apiKey: string, payload: Record<string, unknown>) {
   }
 }
 
+/** Respuesta a los bots: creen que han tenido éxito, pero no se envía nada. */
+function fakeSuccess(reason: string): ContactState {
+  console.warn(`[contacto] Envío descartado como spam (${reason})`);
+  return { status: "success", message: "¡Gracias! Te responderemos lo antes posible." };
+}
+
 function field(formData: FormData, name: string) {
   const value = formData.get(name);
   return typeof value === "string" ? value.trim() : "";
@@ -66,9 +73,9 @@ export async function sendContact(prev: ContactState, formData: FormData): Promi
 
 async function handleContact(formData: FormData): Promise<ContactState> {
   // Honeypot: los humanos no ven este campo; si viene relleno, se finge éxito.
-  if (field(formData, "company_website")) {
-    return { status: "success", message: "¡Gracias! Te responderemos lo antes posible." };
-  }
+  if (field(formData, "company_website")) return fakeSuccess("honeypot");
+  // Enviado demasiado rápido (o sin el JavaScript del formulario): bot.
+  if (isTooFast(field(formData, "elapsed"))) return fakeSuccess("demasiado rápido");
 
   const values = {
     // Campos de una línea: sin saltos de línea (el nombre acaba en el asunto del email).
@@ -81,6 +88,8 @@ async function handleContact(formData: FormData): Promise<ContactState> {
     message: field(formData, "message"),
   };
 
+  if (looksLikeSpam(values)) return fakeSuccess("contenido de spam");
+
   const errors: Partial<Record<ContactField, string>> = {};
   if (values.name.length < 2 || values.name.length > 100) errors.name = "Indica tu nombre.";
   if (!EMAIL_RE.test(values.email) || values.email.length > 200) errors.email = "Introduce un email válido.";
@@ -92,6 +101,9 @@ async function handleContact(formData: FormData): Promise<ContactState> {
   if (values.phone && !errors.phone && !isValidPhone(values.phone)) errors.phone = "Introduce un teléfono válido.";
   if (values.website.length > 200) errors.website = "La dirección es demasiado larga.";
   if (values.message.length < 10) errors.message = "Cuéntanos un poco más (mínimo 10 caracteres).";
+  else if (letterCount(messageWithoutLinks(values.message)) < 10) {
+    errors.message = "Cuéntanos con tus palabras qué necesitas, no solo un enlace.";
+  }
   if (values.message.length > 5000) errors.message = "El mensaje es demasiado largo (máximo 5000 caracteres).";
   if (formData.get("privacy") !== "on") errors.privacy = "Debes aceptar la política de privacidad.";
 

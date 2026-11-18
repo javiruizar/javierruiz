@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2, Send } from "lucide-react";
 import { sendContact } from "@/actions/contact";
 import {
@@ -17,6 +17,21 @@ import { trackEvent } from "@/lib/analytics";
 
 export function ContactForm() {
   const [state, formAction, pending] = useActionState(sendContact, initialContactState);
+
+  // Antispam: momento en que se montó el formulario. Vive fuera del <form> (que se vuelve a
+  // montar en cada intento) para que corregir un error y reenviar no cuente como "demasiado rápido".
+  const mountedAt = useRef<number | null>(null);
+  useEffect(() => {
+    mountedAt.current = performance.now();
+  }, []);
+
+  // Se ejecuta antes de que React construya el FormData de la acción.
+  function stampElapsed(event: FormEvent<HTMLFormElement>) {
+    const input = event.currentTarget.elements.namedItem("elapsed");
+    if (input instanceof HTMLInputElement && mountedAt.current !== null) {
+      input.value = String(Math.round(performance.now() - mountedAt.current));
+    }
+  }
 
   // Conversión en GA4: evento recomendado "generate_lead" (márcalo como evento clave en GA).
   useEffect(() => {
@@ -59,6 +74,7 @@ export function ContactForm() {
     <form
       key={state.attempt ?? 0}
       action={formAction}
+      onSubmit={stampElapsed}
       noValidate
       className="glass-card p-6 md:p-8 grid gap-5 text-left"
       aria-describedby={state.status === "error" ? "contact-form-status" : undefined}
@@ -68,6 +84,7 @@ export function ContactForm() {
         <label htmlFor="contact-company_website">No rellenar</label>
         <input id="contact-company_website" name="company_website" type="text" tabIndex={-1} autoComplete="off" />
       </div>
+      <input type="hidden" name="elapsed" defaultValue="" />
 
       <div className="grid md:grid-cols-2 gap-5">
         <div>
