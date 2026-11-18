@@ -3,6 +3,7 @@
  *  - buildContactEmail: la consulta que recibe Javier.
  *  - buildConfirmationEmail: el acuse de recibo que recibe el cliente.
  * Todo el contenido del usuario se escapa: nunca se interpreta como HTML.
+ * En el email de Javier, además, los enlaces del cliente se muestran desactivados (no clicables).
  */
 
 import { site } from "@/content/site";
@@ -25,6 +26,38 @@ function escapeHtml(value: string) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+/**
+ * Enlaces escritos por el cliente: nunca se muestran clicables en el email de Javier.
+ * Gmail convierte en enlace cualquier URL en texto, así que se "desactivan" como se hace en
+ * seguridad (https://a.com → hxxps://a[.]com) y se marcan con una etiqueta.
+ */
+const LINK_RE = /(?:https?:\/\/|www\.)[^\s<>"]+/gi;
+
+function defang(url: string) {
+  return url.replace(/^http/i, "hxxp").replace(/\./g, "[.]");
+}
+
+const defangedLinkHtml = (url: string) =>
+  `<span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:#92400e;background:#fffbeb;padding:1px 4px;border-radius:4px;word-break:break-all">${escapeHtml(
+    defang(url)
+  )}</span> <span style="font-size:11px;font-weight:600;color:#b45309;white-space:nowrap">[enlace desactivado]</span>`;
+
+/** Escapa el texto y sustituye cada URL por su versión desactivada y etiquetada. */
+function textWithDefangedLinksHtml(text: string) {
+  let html = "";
+  let last = 0;
+  for (const match of text.matchAll(LINK_RE)) {
+    html += escapeHtml(text.slice(last, match.index)) + defangedLinkHtml(match[0]);
+    last = match.index + match[0].length;
+  }
+  return html + escapeHtml(text.slice(last));
+}
+
+/** Versión en texto plano: "hxxps://a[.]com [enlace desactivado]". */
+function textWithDefangedLinks(text: string) {
+  return text.replace(LINK_RE, (url) => `${defang(url)} [enlace desactivado]`);
 }
 
 /** Devuelve una URL https navegable a partir de lo que escribió el usuario, o null si no lo parece. */
@@ -74,8 +107,8 @@ const button = (href: string, label: string, primary = true) =>
     primary ? "background:#2563eb;color:#ffffff" : "background:#eff6ff;color:#1d4ed8"
   };text-decoration:none;font-weight:600;font-size:14px;padding:10px 20px;border-radius:999px">${label}</a>`;
 
-const messageBox = (message: string) =>
-  `<div style="margin-top:20px;padding:16px;background:#f9fafb;border-left:4px solid #2563eb;border-radius:4px;color:#111827;font-size:15px;line-height:1.6;white-space:pre-wrap">${escapeHtml(message)}</div>`;
+const messageBox = (messageHtml: string) =>
+  `<div style="margin-top:20px;padding:16px;background:#f9fafb;border-left:4px solid #2563eb;border-radius:4px;color:#111827;font-size:15px;line-height:1.6;white-space:pre-wrap">${messageHtml}</div>`;
 
 function layout({ kicker, title, body, footer }: { kicker: string; title: string; body: string; footer: string }) {
   return `<!doctype html>
@@ -114,10 +147,10 @@ export function buildContactEmail(input: ContactEmailInput) {
     `Email: ${input.email}`,
     `Teléfono: ${input.phone || "—"}`,
     `Quiere que le contactes: ${contactPhrase(input)}`,
-    `Web: ${input.website || "—"}`,
+    `Web: ${input.website ? `${defang(input.website)} [enlace desactivado]` : "—"}`,
     `Servicio: ${input.serviceLabel}`,
     "",
-    input.message,
+    textWithDefangedLinks(input.message),
     "",
     `— Enviado desde el formulario de javierruiz.org el ${sentAt}`,
   ].join("\n");
@@ -143,7 +176,7 @@ export function buildContactEmail(input: ContactEmailInput) {
 
   const html = layout({
     kicker: "Nueva consulta · javierruiz.org",
-    title: escapeHtml(input.name),
+    title: textWithDefangedLinksHtml(input.name),
     body: `
         <div style="margin-bottom:16px;padding:12px 16px;background:#eff6ff;border-radius:8px;color:#1e3a8a;font-size:14px">
           Quiere que le contactes <strong>${escapeHtml(contactPhrase(input))}</strong>
@@ -156,15 +189,10 @@ export function buildContactEmail(input: ContactEmailInput) {
               ? `<a href="tel:+${phoneDigits}" style="color:#2563eb">${escapeHtml(input.phone)}</a>`
               : "—"
           )}
-          ${row(
-            "Web",
-            websiteUrl
-              ? `<a href="${escapeHtml(websiteUrl)}" style="color:#2563eb">${escapeHtml(input.website)}</a>`
-              : escapeHtml(input.website || "—")
-          )}
+          ${row("Web", input.website ? defangedLinkHtml(input.website) : "—")}
           ${row("Servicio", `<strong>${escapeHtml(input.serviceLabel)}</strong>`)}
         </table>
-        ${messageBox(input.message)}
+        ${messageBox(textWithDefangedLinksHtml(input.message))}
         <div style="margin-top:24px">
           ${orderedActions}
           ${
@@ -229,7 +257,7 @@ export function buildConfirmationEmail(input: ContactEmailInput) {
           ${row("Teléfono", escapeHtml(input.phone || "—"))}
           ${row("Contacto preferido", escapeHtml(method))}
         </table>
-        ${messageBox(input.message)}
+        ${messageBox(escapeHtml(input.message))}
         <div style="margin-top:20px;padding:12px 16px;background:#fefce8;border:1px solid #fde68a;border-radius:8px;color:#713f12;font-size:14px;line-height:1.6">
           <strong>¿Quieres añadir información adicional?</strong> Responde directamente a este email (botón
           «Responder») en lugar de escribir un correo nuevo: así tu mensaje quedará unido a tu consulta.
