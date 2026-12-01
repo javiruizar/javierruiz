@@ -24,9 +24,9 @@ export const site = {
     geo: { latitude: 38.3792, longitude: -4.8485 },
   },
   areaServed: ["Pozoblanco", "Valle de los Pedroches", "Provincia de Córdoba", "España"],
-  title: "Diseño web, SEO y Google Business en Pozoblanco",
+  title: "Diseño de páginas web y SEO en Pozoblanco",
   description:
-    "Desarrollo web, posicionamiento SEO y gestión de Google Business Profile en Pozoblanco (Córdoba). Webs rápidas, visibilidad en Google y Maps, y gestión de dominio y hosting. Auditoría gratuita.",
+    "Diseño de páginas web, posicionamiento SEO y Google Business en Pozoblanco, Los Pedroches y Córdoba. Webs rápidas, visibilidad en Google y Maps, dominio y hosting incluidos. Auditoría gratuita.",
   social: {
     linkedin: "https://www.linkedin.com/in/javier-ruiz-arroyo/",
     github: "https://github.com/javiruizar",
@@ -54,12 +54,12 @@ export interface Service {
 export const services: Service[] = [
   {
     id: "web",
-    title: "Desarrollo web y gestión integral",
+    title: "Diseño de páginas web y gestión integral",
     tag: "Llave en mano",
     description:
-      "Webs a medida, rápidas y pensadas para convertir visitas en clientes. Además nos encargamos de todo lo técnico que hay alrededor: dominio, hosting, certificados, correo profesional y mantenimiento, para que tú no tengas que preocuparte de nada.",
+      "Páginas web a medida, rápidas y pensadas para convertir visitas en clientes. Además nos encargamos de todo lo técnico que hay alrededor: dominio, hosting, certificados, correo profesional y mantenimiento, para que tú no tengas que preocuparte de nada.",
     features: [
-      "Webs a medida que se ven perfectas en el móvil",
+      "Páginas web a medida que se ven perfectas en el móvil",
       "Carga en menos de 2,5 segundos: nadie se va esperando",
       "Dominio, alojamiento y conexión segura (https)",
       "Correo profesional: tunombre@tunegocio.es",
@@ -71,7 +71,7 @@ export const services: Service[] = [
     title: "Posicionamiento SEO",
     tag: "Buscador + local",
     description:
-      "Auditoría técnica y estrategia basada en datos para que tu negocio aparezca cuando tus clientes te buscan en Google, tanto en Pozoblanco y Los Pedroches como en el resto de España.",
+      "Auditoría técnica y estrategia basada en datos para que tu negocio aparezca cuando tus clientes te buscan en Google, en Pozoblanco y Los Pedroches, en Córdoba capital y en el resto de España.",
     features: [
       "Revisión completa de por qué Google no te muestra",
       "Aparecer cuando buscan tu servicio en Pozoblanco y comarca",
@@ -123,7 +123,7 @@ export const faqs = [
   {
     question: "¿Trabajáis solo en Pozoblanco?",
     answer:
-      "Nuestra base está en Pozoblanco (Córdoba). Atendemos en persona en el Valle de los Pedroches y la provincia de Córdoba, y trabajamos en remoto con negocios de toda España.",
+      "Nuestra base está en Pozoblanco (Córdoba). Atendemos en persona en todo el Valle de los Pedroches (Villanueva de Córdoba, Hinojosa del Duque, Dos Torres, Añora, Pedroche, Torrecampo, Belalcázar…), en Córdoba capital y en el resto de la provincia, y trabajamos en remoto con negocios de toda España.",
   },
   {
     question: "¿Gestionáis redes sociales?",
@@ -146,7 +146,12 @@ export const faqs = [
       "Depende de la competencia y del punto de partida. Las mejoras en Google Maps y búsquedas locales suelen notarse en semanas; el SEO orgánico competitivo, en un plazo de entre 3 y 6 meses.",
   },
   {
-    question: "¿La web será de mi propiedad?",
+    question: "¿Cuánto cuesta una página web?",
+    answer:
+      "Depende del número de secciones y de lo que necesites (blog, reservas, varias zonas o servicios). Tras la auditoría gratuita te damos un presupuesto cerrado y por escrito. En la página de diseño web tienes nuestros formatos habituales.",
+  },
+  {
+    question: "¿La página web será de mi propiedad?",
     answer:
       "Sí. El dominio se registra a tu nombre y el código y los contenidos son tuyos. Si algún día quieres cambiar de proveedor, te lo entregamos todo.",
   },

@@ -3,7 +3,7 @@ import { site } from "@/content/site";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: `${site.name} — Desarrollo web y SEO`,
+    name: `${site.name} — Diseño web y SEO`,
     short_name: site.name,
     description: site.description,
     start_url: "/",

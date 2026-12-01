@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin } from "lucide-react";
 import { navLinks, site } from "@/content/site";
+import { landingPages } from "@/content/landing-pages";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { CookieSettingsButton } from "@/components/CookieConsent";
 import { analyticsEnabled } from "@/lib/analytics";
@@ -26,7 +27,7 @@ export function Footer() {
             </span>
             Javier Ruiz
           </Link>
-          <p>Desarrollo web, SEO y Google Business Profile.</p>
+          <p>Diseño de páginas web, SEO y Google Business Profile.</p>
           <p className="flex items-center gap-2">
             <MapPin size={14} aria-hidden="true" />
             {site.location.locality} ({site.location.region}) · Toda España en remoto
@@ -37,17 +38,30 @@ export function Footer() {
           </a>
         </div>
 
-        <nav aria-label="Secciones">
-          <ul className="flex flex-col gap-2">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} className="hover:text-white transition-colors">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="grid grid-cols-2 gap-6">
+          <nav aria-label="Servicios">
+            <ul className="flex flex-col gap-2">
+              {Object.values(landingPages).map((page) => (
+                <li key={page.slug}>
+                  <Link href={`/${page.slug}`} className="hover:text-white transition-colors">
+                    {page.shortName}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <nav aria-label="Secciones">
+            <ul className="flex flex-col gap-2">
+              {navLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="hover:text-white transition-colors">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
 
         <div className="flex flex-col gap-4">
           <div className="flex gap-3">

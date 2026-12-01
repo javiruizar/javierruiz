@@ -1,4 +1,5 @@
 import { faqs, services, site } from "@/content/site";
+import { serviceLandingSlug } from "@/content/landing-pages";
 
 /** Inserta un bloque JSON-LD escapando "<" para evitar inyección de HTML. */
 export function JsonLd({ data }: { data: object }) {
@@ -40,13 +41,13 @@ export const siteGraph = {
         addressRegion: site.location.region,
         addressCountry: site.location.country,
       },
-      knowsAbout: ["Desarrollo web", "SEO", "SEO local", "Google Business Profile", "Ingeniería de datos", "Next.js"],
+      knowsAbout: ["Diseño web", "Desarrollo web", "SEO", "SEO local", "Google Business Profile", "Ingeniería de datos", "Next.js"],
       sameAs: [site.social.linkedin, site.social.github],
     },
     {
       "@type": "ProfessionalService",
       "@id": businessId,
-      name: `${site.name} — Desarrollo web y SEO`,
+      name: `${site.name} — Diseño web y SEO`,
       description: site.description,
       url: site.url,
       image: `${site.url}/opengraph-image`,
@@ -70,7 +71,13 @@ export const siteGraph = {
         name: "Servicios",
         itemListElement: services.map((s) => ({
           "@type": "Offer",
-          itemOffered: { "@type": "Service", name: s.title, description: s.description },
+          itemOffered: {
+            "@type": "Service",
+            "@id": `${site.url}/${serviceLandingSlug[s.id]}#service`,
+            name: s.title,
+            description: s.description,
+            url: `${site.url}/${serviceLandingSlug[s.id]}`,
+          },
         })),
       },
       sameAs: [site.social.linkedin],

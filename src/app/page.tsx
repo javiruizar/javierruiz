@@ -7,6 +7,7 @@
  */
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   ArrowRight,
   CheckCircle2,
@@ -26,6 +27,7 @@ import { ContactForm } from "@/components/ContactForm";
 import { JsonLd, faqSchema } from "@/components/JsonLd";
 import { GithubIcon, LinkedinIcon } from "@/components/BrandIcons";
 import { faqs, processSteps, services, site, type ServiceId } from "@/content/site";
+import { landingPages, serviceLandingSlug } from "@/content/landing-pages";
 
 const serviceVisuals: Record<ServiceId, { icon: React.ReactNode; background: string }> = {
   web: { icon: <Code2 size={26} />, background: "linear-gradient(135deg, #1d4ed8, #2563eb)" },
@@ -82,7 +84,7 @@ function HeroSection() {
       <div className="relative z-10 max-w-4xl mx-auto">
         <p className="section-tag mx-auto mb-8">
           <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" aria-hidden="true" />
-          Pozoblanco · Los Pedroches · Toda España
+          Pozoblanco · Los Pedroches · Córdoba · Toda España
         </p>
 
         {/* Sin animación de opacidad: es el elemento LCP */}
@@ -91,7 +93,7 @@ function HeroSection() {
           className="text-4xl sm:text-5xl md:text-7xl font-bold tracking-tight leading-[1.08] mb-6"
           style={{ letterSpacing: "-0.03em" }}
         >
-          Diseño web y SEO en Pozoblanco para impulsar la{" "}
+          Diseño de páginas web y SEO en Pozoblanco para impulsar la{" "}
           <span className="gradient-text">visibilidad digital</span> de tu negocio
         </h1>
 
@@ -99,7 +101,7 @@ function HeroSection() {
           className="text-lg md:text-xl leading-relaxed mb-10 max-w-2xl mx-auto animate-fade-in-up delay-200"
           style={{ color: "var(--color-muted)" }}
         >
-          Creamos webs profesionales, posicionamos tu negocio en el buscador y en Google Maps y gestionamos tu ficha
+          Creamos páginas web profesionales, posicionamos tu negocio en el buscador y en Google Maps y gestionamos tu ficha
           de Google Business. También nos ocupamos del dominio, el hosting y el mantenimiento:{" "}
           <strong className="text-blue-300 font-semibold">tú te centras en tu negocio</strong>.
         </p>
@@ -187,6 +189,14 @@ function ServicesSection() {
                   </li>
                 ))}
               </ul>
+
+              <Link
+                href={`/${serviceLandingSlug[service.id]}`}
+                className="inline-flex items-center gap-2 text-sm font-semibold text-blue-400 hover:text-blue-300"
+              >
+                Más sobre {landingPages[serviceLandingSlug[service.id]].shortName.toLowerCase()}
+                <ArrowRight size={14} aria-hidden="true" />
+              </Link>
             </article>
           ))}
         </div>
